@@ -1,0 +1,15 @@
+/node_modules
+/.turbo
+/.idea
+/.vscode
+.env
+.env.local
+.env.development.local
+.env.production.local
+.env.test.local
+apps/*/.next
+apps/*/dist
+apps/*/node_modules
+apps/api/.nestjs-cache
+coverage
+pnpm-lock.yaml

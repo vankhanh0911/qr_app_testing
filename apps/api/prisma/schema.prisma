@@ -1,0 +1,69 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String                   @id @default(uuid())
+  email          String                   @unique
+  name           String?
+  image          String?
+  presets        QrPreset[]
+  collaborations QrPresetCollaborator[]
+  createdAt      DateTime                 @default(now())
+  updatedAt      DateTime                 @updatedAt
+}
+
+model QrPreset {
+  id            String                   @id @default(cuid())
+  name          String
+  payloadType   String
+  payload       String
+  frameStyle    String
+  eyeStyle      String
+  label         String?
+  palette       Json
+  logoUrl       String?
+  ownerId       String
+  owner         User                     @relation(fields: [ownerId], references: [id])
+  collaborators QrPresetCollaborator[]
+  assets        QrAsset[]
+  scanEvents    QrScanEvent[]
+  createdAt     DateTime                 @default(now())
+  updatedAt     DateTime                 @updatedAt
+}
+
+model QrPresetCollaborator {
+  id        String   @id @default(cuid())
+  presetId  String
+  userId    String
+  role      String
+  preset    QrPreset @relation(fields: [presetId], references: [id])
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@unique([presetId, userId])
+}
+
+model QrAsset {
+  id        String   @id @default(cuid())
+  presetId  String
+  type      String
+  url       String
+  preset    QrPreset @relation(fields: [presetId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+model QrScanEvent {
+  id        String   @id @default(cuid())
+  presetId  String
+  userAgent String?
+  ipAddress String?
+  country   String?
+  createdAt DateTime @default(now())
+  preset    QrPreset @relation(fields: [presetId], references: [id])
+}
